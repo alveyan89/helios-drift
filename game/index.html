@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Helios Drift — Cartographer of the Glass Belt</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='24' font-size='24'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-glyph" aria-hidden="true">✦</span>
+        <div>
+          <h1>HELIOS DRIFT</h1>
+          <p class="subtitle">Cartographer of the Glass Belt · Sector <span id="seed-label">104</span></p>
+        </div>
+      </div>
+
+      <div class="mission-strip" aria-label="Mission progress">
+        <div class="pill">
+          <span class="pill-label">MODE</span>
+          <strong id="mode-badge" class="pill-value accent-cyan">ORBITAL FLIGHT</strong>
+        </div>
+        <div class="pill">
+          <span class="pill-label">CHARTED</span>
+          <strong id="charted-count" class="pill-value">1 / 7</strong>
+        </div>
+        <div class="pill">
+          <span class="pill-label">RELAYS</span>
+          <strong id="relays-count" class="pill-value accent-amber">0 / 3</strong>
+        </div>
+        <div class="pill">
+          <span class="pill-label">DAY</span>
+          <strong id="cycle-count" class="pill-value">001.0</strong>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-codex" class="btn btn-ghost" type="button" title="Star Codex (C)">Codex [C]</button>
+        <button id="btn-drydock" class="btn btn-ghost" type="button" title="Orbital Drydock (U)">Drydock [U]</button>
+        <button id="btn-mute" class="btn btn-ghost" type="button" title="Toggle Audio (M)">Audio: ON</button>
+        <button id="btn-new-seed" class="btn btn-ghost" type="button" title="New Star Sector">New Seed</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="panel left-panel" aria-label="Ship telemetry and target">
+        <section class="card">
+          <h2 class="card-title">SHIP &amp; ROVER TELEMETRY</h2>
+          <div class="gauge-list">
+            <div class="gauge">
+              <div class="gauge-head">
+                <span>FUEL</span>
+                <strong id="val-fuel">100 / 100</strong>
+              </div>
+              <div class="bar"><div id="bar-fuel" class="fill fill-amber" style="width:100%"></div></div>
+            </div>
+            <div class="gauge">
+              <div class="gauge-head">
+                <span>HULL</span>
+                <strong id="val-hull">100 / 100</strong>
+              </div>
+              <div class="bar"><div id="bar-hull" class="fill fill-emerald" style="width:100%"></div></div>
+            </div>
+            <div class="gauge">
+              <div class="gauge-head">
+                <span>ENERGY</span>
+                <strong id="val-energy">100 / 100</strong>
+              </div>
+              <div class="bar"><div id="bar-energy" class="fill fill-cyan" style="width:100%"></div></div>
+            </div>
+          </div>
+          <div class="stock-grid">
+            <div class="stock-box">
+              <span class="stock-label">ALLOYS</span>
+              <strong id="val-alloys" class="stock-num">12</strong>
+            </div>
+            <div class="stock-box">
+              <span class="stock-label">DATA CORES</span>
+              <strong id="val-data" class="stock-num">0</strong>
+            </div>
+          </div>
+        </section>
+
+        <section class="card target-card">
+          <h2 class="card-title">TARGET TELEMETRY</h2>
+          <div id="target-name" class="target-name">Station Halcyon</div>
+          <div id="target-meta" class="target-meta">Orbital Drydock · 0 km · SAFE HARBOR</div>
+          <p id="target-desc" class="target-desc">
+            Brass-ringed cartography drydock anchored near the inner starlight. Dock to refuel, patch hull fractures, and fabricate upgrades.
+          </p>
+          <div id="target-tags" class="tag-row"></div>
+        </section>
+
+        <section class="card upgrades-mini">
+          <h2 class="card-title">INSTALLED SYSTEMS</h2>
+          <div id="systems-summary" class="systems-grid">
+            <span>Drive Mk I</span>
+            <span>Scanner Mk I</span>
+            <span>Drill Mk I</span>
+            <span>Plating Mk I</span>
+          </div>
+        </section>
+      </aside>
+
+      <section class="viewport-wrap" aria-label="Main exploration canvas">
+        <canvas id="game-canvas" width="960" height="580"></canvas>
+        <div class="viewport-overlay-hud">
+          <div id="hud-coords" class="hud-chip">POS (0, 0) · VEL 0.0 u/s</div>
+          <div id="hud-hint" class="hud-chip hud-hint">WASD / Click Map to Fly · Space Scan · E Land</div>
+        </div>
+
+        <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+          <div id="modal-card" class="modal-card">
+            <div class="modal-head">
+              <div>
+                <span id="modal-kicker" class="modal-kicker">ENCOUNTER</span>
+                <h2 id="modal-title">Title</h2>
+              </div>
+              <button id="modal-close" class="btn btn-ghost" type="button">Close [Esc]</button>
+            </div>
+            <div id="modal-body" class="modal-body"></div>
+            <div id="modal-actions" class="modal-actions"></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel right-panel" aria-label="Discovery log and sector sites">
+        <section class="card sites-card">
+          <h2 class="card-title">SECTOR WAYPOINTS</h2>
+          <div id="waypoint-list" class="waypoint-list"></div>
+        </section>
+
+        <section class="card log-card">
+          <h2 class="card-title">FIELD DISCOVERY LOG</h2>
+          <ul id="discovery-log" class="log-list"></ul>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="actionbar">
+      <div class="action-group">
+        <button id="btn-scan" class="btn btn-primary" type="button">Pulse Scan [Space]</button>
+        <button id="btn-land" class="btn btn-accent" type="button">Deploy Rover / Dock [E]</button>
+        <button id="btn-autopilot" class="btn btn-secondary" type="button">Autopilot Target [F]</button>
+        <button id="btn-brake" class="btn btn-ghost" type="button">Stabilize [X]</button>
+      </div>
+      <div id="status-banner" class="status-banner">
+        Chart the Glass Belt and activate all 3 Astrolabe Relays to open the Jump Gate.
+      </div>
+    </footer>
+
+    <div id="overlay-screen" class="overlay-screen">
+      <div class="overlay-box">
+        <span class="overlay-badge">GLASS BELT EXPEDITION · SEED <span id="overlay-seed">104</span></span>
+        <h2 id="overlay-title">HELIOS DRIFT</h2>
+        <p id="overlay-copy">
+          Pilot the survey cutter <em>ISV Meridian</em> across a haunted crystalline star system. Read sensor pulses, land your 6-wheeled surface rover on alien worlds, harvest alloys and data cores, and awaken all <strong>3 Ancient Astrolabe Relays</strong> before your fuel runs dry.
+        </p>
+        <div class="overlay-controls">
+          <div><strong>Flight:</strong> WASD / Arrows or Click Map</div>
+          <div><strong>Rover:</strong> A/D Drive · Space Spectro-Laser</div>
+          <div><strong>Actions:</strong> Space Scan · E Land/Dock · C Codex · U Drydock</div>
+        </div>
+        <div class="overlay-buttons">
+          <button id="btn-start-game" class="btn btn-primary btn-lg" type="button">Launch Expedition</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
